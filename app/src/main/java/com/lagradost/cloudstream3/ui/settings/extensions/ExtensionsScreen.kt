@@ -1448,6 +1448,9 @@ object ExtensionsScreen : Screen {
                             R.drawable.ic_baseline_star_border_24
                         }
                     ),
+                    // The filled star drawable is 12dp (sized for the rating bar) while the
+                    // outline is 24dp, so pin the size to stop the icon shrinking when starred.
+                    modifier = Modifier.size(24.dp),
                     tint = if (isFavourite) {
                         colorResource(R.color.colorPrimary)
                     } else {
