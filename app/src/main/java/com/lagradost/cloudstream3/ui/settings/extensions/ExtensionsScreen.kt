@@ -155,6 +155,7 @@ import com.lagradost.cloudstream4.viewmodels.ExtensionsAction.Search
 import com.lagradost.cloudstream4.viewmodels.ExtensionsAction.SelectPlugin
 import com.lagradost.cloudstream4.viewmodels.ExtensionsAction.SelectRepository
 import com.lagradost.cloudstream4.viewmodels.ExtensionsAction.SetRepositoryDialog
+import com.lagradost.cloudstream4.viewmodels.ExtensionsAction.TestCloudflare
 import com.lagradost.cloudstream4.viewmodels.ExtensionsAction.ToggleFavourite
 import com.lagradost.cloudstream4.viewmodels.ExtensionsAction.UpdateAllPlugins
 import com.lagradost.cloudstream4.viewmodels.ExtensionsEffect
@@ -414,6 +415,30 @@ object ExtensionsScreen : Screen {
         val derivedRepositoryState = state.derivedRepositoryState
 
         val activeRepository = state.pluginFilter.repository
+        if (state.searchPlugins) {
+            androidx.compose.material3.TextButton(
+                onClick = { onAction(TestCloudflare) },
+                enabled = !state.cloudflareTesting,
+                colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
+                    containerColor = Color(0xFF22A06B),
+                    contentColor = Color.White,
+                    disabledContainerColor = Color(0xFF22A06B).copy(alpha = 0.55f),
+                    disabledContentColor = Color.White,
+                ),
+                shape = RoundedCornerShape(999.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                modifier = Modifier.defaultMinSize(minHeight = 32.dp),
+            ) {
+                Text(
+                    text = if (state.cloudflareTesting) {
+                        stringResource(R.string.extensions_cf_testing)
+                    } else {
+                        stringResource(R.string.extensions_cf_test)
+                    },
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
+        }
         if (state.searchPlugins && activeRepository != null && derivedRepositoryState.notDownloaded > 0) {
             WhiteIconButton(onClick = {
                 downloadDialog = true
@@ -694,6 +719,7 @@ object ExtensionsScreen : Screen {
                             plugin = plugin,
                             onAction = onAction,
                             isFavourite = state.isFavourite(plugin),
+                            needsCloudflare = state.needsCloudflare(plugin),
                             repoPin = repoPin,
                             showRepoPin = state.pluginFilter.favouritesOnly,
                             modifier = Modifier
@@ -1044,6 +1070,7 @@ object ExtensionsScreen : Screen {
         modifier: Modifier,
         onClick: (() -> Unit)?,
         isFavourite: Boolean = false,
+        needsCloudflare: Boolean = false,
         repoPin: String? = null,
         showRepoPin: Boolean = false,
     ) {
@@ -1263,6 +1290,7 @@ object ExtensionsScreen : Screen {
                     plugin = plugin,
                     onAction = onAction,
                     isFavourite = isFavourite,
+                    needsCloudflare = needsCloudflare,
                     repoPin = if (showRepoPin) repoPin else null,
                     returnFocusRequester = backgroundFocusRequester,
                     modifier = Modifier
@@ -1283,6 +1311,7 @@ object ExtensionsScreen : Screen {
         modifier: Modifier,
         returnFocusRequester: FocusRequester,
         isFavourite: Boolean = false,
+        needsCloudflare: Boolean = false,
         repoPin: String? = null,
     ) {
         var errorDialog by remember { mutableStateOf<Throwable?>(null) }
@@ -1335,6 +1364,22 @@ object ExtensionsScreen : Screen {
                 FocusRequester.createRefs()
             }
 
+            if (needsCloudflare) {
+                Text(
+                    text = stringResource(R.string.extensions_cf_badge),
+                    modifier = Modifier
+                        .padding(end = MaterialTheme.padding.extraSmall)
+                        .background(
+                            color = Color(0xFFE67E22),
+                            shape = RoundedCornerShape(999.dp)
+                        )
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             if (!repoPin.isNullOrBlank()) {
                 Text(
                     text = repoPin,

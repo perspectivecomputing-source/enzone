@@ -510,6 +510,10 @@
     <string name="extensions_fav_repository">Fav</string>
     <string name="extensions_fav_empty">No favourites yet. Star plugins in any repository to collect them here for bulk install.</string>
     <string name="extensions_fav_description">Your favourited extensions. Install all favs in bulk.</string>
+    <string name="extensions_cf_test">Test</string>
+    <string name="extensions_cf_testing">Testing…</string>
+    <string name="extensions_cf_badge">cloudflare</string>
+    <string name="extensions_cf_test_done">Cloudflare test finished. Orange badges mark plugins that need a browser challenge.</string>
     <string name="add_repository">Add repository</string>
     <string name="repository_name_hint">Repository name (Optional)</string>
     <string name="repository_url_hint">Repository URL or Shortcode</string>

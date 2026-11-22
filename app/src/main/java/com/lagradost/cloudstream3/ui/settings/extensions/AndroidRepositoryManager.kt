@@ -1,5 +1,6 @@
 package com.lagradost.cloudstream3.ui.settings.extensions
 
+import com.lagradost.cloudstream3.APIHolder
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.getKey
 import com.lagradost.cloudstream3.CommonActivity
 import com.lagradost.cloudstream3.ErrorLoadingException
@@ -33,6 +34,8 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
 import java.io.File
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
@@ -278,5 +281,59 @@ object AndroidRepositoryManager : RepositoryManager {
         addRepository(
             repository.toData()
         )
+    }
+
+    override suspend fun probeNeedsCloudflare(plugin: Plugin): Boolean =
+        withContext(Dispatchers.IO) {
+            val path = plugin.downloadLocation ?: return@withContext false
+            val loaded = PluginManager.plugins[path] ?: return@withContext false
+            val filename = loaded.filename
+            val mainUrls = APIHolder.apis.withLock {
+                APIHolder.apis
+                    .filter { api -> api.sourcePlugin == filename }
+                    .map { it.mainUrl.trim() }
+                    .filter { it.isNotBlank() }
+            }
+            if (mainUrls.isEmpty()) return@withContext false
+
+            for (mainUrl in mainUrls) {
+                if (looksLikeCloudflare(mainUrl)) return@withContext true
+            }
+            false
+        }
+
+    private fun looksLikeCloudflare(url: String): Boolean {
+        return try {
+            val client = OkHttpClient.Builder()
+                .followRedirects(true)
+                .followSslRedirects(true)
+                .connectTimeout(8, TimeUnit.SECONDS)
+                .readTimeout(8, TimeUnit.SECONDS)
+                .callTimeout(12, TimeUnit.SECONDS)
+                .build()
+            val request = Request.Builder()
+                .url(url)
+                .get()
+                .header(
+                    "User-Agent",
+                    "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
+                )
+                .build()
+            client.newCall(request).execute().use { response ->
+                val server = response.header("Server").orEmpty().lowercase()
+                val code = response.code
+                val bodyPeek = response.body?.string()?.take(4000).orEmpty().lowercase()
+                val cloudflareServer = "cloudflare" in server
+                val challengeCode = code == 403 || code == 503
+                val challengeBody =
+                    "just a moment" in bodyPeek ||
+                        "cf-browser-verification" in bodyPeek ||
+                        "challenge-platform" in bodyPeek ||
+                        "cdn-cgi/challenge" in bodyPeek
+                (cloudflareServer && challengeCode) || challengeBody
+            }
+        } catch (_: Throwable) {
+            false
+        }
     }
 }

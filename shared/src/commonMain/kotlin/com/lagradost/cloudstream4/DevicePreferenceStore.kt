@@ -41,6 +41,11 @@ class PluginPreferences(preferences: PreferenceStore) {
      * Used by the virtual Fav repository on the Extensions screen.
      */
     val favouritePlugins = preferences.getStringSet("favourite_plugins_key", emptySet())
+    /**
+     * Plugins flagged as requiring Cloudflare (browser challenge),
+     * keyed the same way as [favouritePlugins].
+     */
+    val cloudflarePlugins = preferences.getStringSet("cloudflare_plugins_key", emptySet())
 }
 
 class BackupPreferences(preferences: PreferenceStore) {

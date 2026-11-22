@@ -388,9 +388,15 @@ data class ExtensionsState(
     val updateAllPluginsDialog: PluginsUpdatingDialog? = null,
     /** Persisted favourite plugin keys (`repositoryUrl::internalName`) */
     val favouriteKeys: PersistentSet<String> = persistentSetOf(),
+    /** Persisted Cloudflare-flagged plugin keys (`repositoryUrl::internalName`) */
+    val cloudflareKeys: PersistentSet<String> = persistentSetOf(),
+    /** True while a Cloudflare probe is running */
+    val cloudflareTesting: Boolean = false,
     /** Fixed uuid for the virtual Fav repository */
     val favUuid: Uuid? = null,
 ) {
+    fun needsCloudflare(plugin: Plugin): Boolean =
+        plugin.favouriteKey()?.let(cloudflareKeys::contains) == true
     val derivedRepositoryState: DerivedRepositoryState =
         if (pluginFilter.favouritesOnly) {
             plugins.data.values
@@ -454,6 +460,12 @@ interface RepositoryManager {
     ): String
 
     suspend fun updateRepositoryInfo(repository: RepositoryInfo)
+
+    /**
+     * Returns true if this plugin's providers appear to require a Cloudflare browser challenge.
+     * Undownloaded plugins should return false (cannot probe yet).
+     */
+    suspend fun probeNeedsCloudflare(plugin: Plugin): Boolean
 }
 
 @Immutable
@@ -482,6 +494,8 @@ sealed class ExtensionsAction {
     object CancelPluginsUpdate : ExtensionsAction()
     data class CancelPluginDownloader(val uuid: Uuid) : ExtensionsAction()
     data class ToggleFavourite(val uuid: Uuid) : ExtensionsAction()
+    /** Probe visible/downloaded plugins for Cloudflare browser challenges */
+    object TestCloudflare : ExtensionsAction()
 }
 
 /**
@@ -499,6 +513,7 @@ class ExtensionsViewModel2(
 ) : ViewModel(), StateContainer<ExtensionsState> by DefaultStateContainer(
     ExtensionsState(
         favouriteKeys = settings.plugins.favouritePlugins.get().toPersistentSet(),
+        cloudflareKeys = settings.plugins.cloudflarePlugins.get().toPersistentSet(),
         favUuid = favUuid,
     )
 ),
@@ -587,6 +602,38 @@ class ExtensionsViewModel2(
                             plugins
                         },
                     )
+                }
+            }
+
+            ExtensionsAction.TestCloudflare -> {
+                if (state.value.cloudflareTesting) return
+                viewModelScope.launch {
+                    updateState { copy(cloudflareTesting = true) }
+                    try {
+                        val current = state.value
+                        val toProbe = current.plugins.sorted.mapNotNull { uuid ->
+                            current.plugins[uuid]
+                        }
+                        for (plugin in toProbe) {
+                            val key = plugin.favouriteKey() ?: continue
+                            val needsCf = manager.probeNeedsCloudflare(plugin)
+                            if (needsCf) {
+                                settings.plugins.cloudflarePlugins += key
+                            } else if (plugin.downloadLocation != null) {
+                                // Only clear the flag when we could actually probe (downloaded)
+                                settings.plugins.cloudflarePlugins -= key
+                            }
+                        }
+                        updateState {
+                            copy(
+                                cloudflareKeys = settings.plugins.cloudflarePlugins.get()
+                                    .toPersistentSet(),
+                                cloudflareTesting = false,
+                            )
+                        }
+                    } catch (_: Throwable) {
+                        updateState { copy(cloudflareTesting = false) }
+                    }
                 }
             }
 
@@ -1151,6 +1198,7 @@ class ExtensionsViewModel2(
             copy(
                 repositories = repositories.setTo(newData = newRepositoriesWithFav),
                 favouriteKeys = settings.plugins.favouritePlugins.get().toPersistentSet(),
+                cloudflareKeys = settings.plugins.cloudflarePlugins.get().toPersistentSet(),
                 favUuid = favUuid,
             )
         }

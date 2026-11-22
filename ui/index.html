@@ -206,8 +206,42 @@
     .plugin-actions {
       display: flex;
       align-items: center;
-      gap: 0;
+      gap: 2px;
       margin-top: -2px;
+    }
+
+    .cf-pin {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #e67e22;
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    .test-pill {
+      border: 0;
+      border-radius: 999px;
+      padding: 7px 12px;
+      background: #22a06b;
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+    .test-pill:hover { filter: brightness(1.08); }
+    .test-pill.running {
+      opacity: 0.75;
+      pointer-events: none;
     }
 
     .icon-btn.fav {
@@ -420,6 +454,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
         </button>
         <h2>Cloudstream providers repository</h2>
+        <button class="test-pill" type="button" id="btn-cf-test" title="Test plugins for Cloudflare">Test</button>
         <button class="icon-btn" type="button" id="btn-download-all" aria-label="Download all">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 .001 16.001A8 8 0 0 0 12 4zm0 14.5A6.5 6.5 0 1 1 18.5 12 6.51 6.51 0 0 1 12 18.5zM11.25 15h1.5v-3H15l-3-3-3 3h2.25z"/></svg>
         </button>
@@ -462,6 +497,7 @@
               <div class="plugin-desc">Movies and TV series provider with multi-language support.</div>
             </div>
             <div class="plugin-actions">
+              <span class="cf-pin" hidden>cloudflare</span>
               <button class="icon-btn fav" type="button" aria-label="Favourite plugin" aria-pressed="false">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
               </button>
@@ -480,6 +516,7 @@
               <div class="plugin-desc">German anime streaming extension.</div>
             </div>
             <div class="plugin-actions">
+              <span class="cf-pin" hidden>cloudflare</span>
               <button class="icon-btn fav" type="button" aria-label="Favourite plugin" aria-pressed="false">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
               </button>
@@ -498,6 +535,7 @@
               <div class="plugin-desc">Asian dramas, K-dramas, and Chinese series.</div>
             </div>
             <div class="plugin-actions">
+              <span class="cf-pin" hidden>cloudflare</span>
               <button class="icon-btn fav" type="button" aria-label="Favourite plugin" aria-pressed="false">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
               </button>
@@ -516,6 +554,7 @@
               <div class="plugin-desc">Adult content extension. Marked NSFW by the repository.</div>
             </div>
             <div class="plugin-actions">
+              <span class="cf-pin" hidden>cloudflare</span>
               <button class="icon-btn fav" type="button" aria-label="Favourite plugin" aria-pressed="false">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
               </button>
@@ -534,6 +573,7 @@
               <div class="plugin-desc">Movies, shows, and anime mirror provider.</div>
             </div>
             <div class="plugin-actions">
+              <span class="cf-pin" hidden>cloudflare</span>
               <button class="icon-btn fav" type="button" aria-label="Favourite plugin" aria-pressed="false">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
               </button>
@@ -613,6 +653,41 @@
 
     document.getElementById("btn-download-all").addEventListener("click", () => openDialog("dialog-download"));
     document.getElementById("btn-delete-all").addEventListener("click", () => openDialog("dialog-delete"));
+
+    // Mock Cloudflare test — marks sample plugins that would open a CF browser challenge
+    const CF_SAMPLE_IDS = new Set(["cinezone", "dramacool", "dopebox"]);
+    const CF_KEY = "enzone.cloudflarePlugins";
+
+    function loadCfFlags() {
+      try { return new Set(JSON.parse(localStorage.getItem(CF_KEY) || "[]")); } catch { return new Set(); }
+    }
+    function saveCfFlags(set) {
+      localStorage.setItem(CF_KEY, JSON.stringify([...set]));
+    }
+    function applyCfPins(flags) {
+      document.querySelectorAll(".plugin").forEach((li) => {
+        const pin = li.querySelector(".cf-pin");
+        if (!pin) return;
+        pin.hidden = !flags.has(li.dataset.pluginId);
+      });
+    }
+    applyCfPins(loadCfFlags());
+
+    document.getElementById("btn-cf-test").addEventListener("click", () => {
+      const btn = document.getElementById("btn-cf-test");
+      btn.classList.add("running");
+      btn.textContent = "Testing…";
+      setTimeout(() => {
+        const flags = loadCfFlags();
+        document.querySelectorAll(".plugin").forEach((li) => {
+          if (CF_SAMPLE_IDS.has(li.dataset.pluginId)) flags.add(li.dataset.pluginId);
+        });
+        saveCfFlags(flags);
+        applyCfPins(flags);
+        btn.classList.remove("running");
+        btn.textContent = "Test";
+      }, 700);
+    });
 
     document.querySelectorAll("[data-close]").forEach((btn) => {
       btn.addEventListener("click", () => closeDialog(btn.dataset.close));
