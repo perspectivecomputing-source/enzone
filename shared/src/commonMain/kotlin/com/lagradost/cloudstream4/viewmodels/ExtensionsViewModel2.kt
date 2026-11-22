@@ -22,6 +22,7 @@ import com.lagradost.cloudstream4.state.StateContainer
 import com.lagradost.cloudstream4.state.UniqueItem
 import com.lagradost.cloudstream4.state.sortByInt
 import com.lagradost.cloudstream4.viewmodels.ExtensionsEffect.RepositoryAdded
+import com.mihon.common.preference.getAndSet
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.PersistentMap
 import kotlinx.collections.immutable.PersistentSet
@@ -586,9 +587,9 @@ class ExtensionsViewModel2(
                 val key = plugin.favouriteKey() ?: return
                 val currentlyFavourite = state.value.favouriteKeys.contains(key)
                 if (currentlyFavourite) {
-                    settings.plugins.favouritePlugins -= key
+                    settings.plugins.favouritePlugins.getAndSet { it - key }
                 } else {
-                    settings.plugins.favouritePlugins += key
+                    settings.plugins.favouritePlugins.getAndSet { it + key }
                 }
                 val newKeys = settings.plugins.favouritePlugins.get().toPersistentSet()
                 updateState {
@@ -618,10 +619,10 @@ class ExtensionsViewModel2(
                             val key = plugin.favouriteKey() ?: continue
                             val needsCf = manager.probeNeedsCloudflare(plugin)
                             if (needsCf) {
-                                settings.plugins.cloudflarePlugins += key
+                                settings.plugins.cloudflarePlugins.getAndSet { it + key }
                             } else if (plugin.downloadLocation != null) {
                                 // Only clear the flag when we could actually probe (downloaded)
-                                settings.plugins.cloudflarePlugins -= key
+                                settings.plugins.cloudflarePlugins.getAndSet { it - key }
                             }
                         }
                         updateState {
@@ -1192,14 +1193,15 @@ class ExtensionsViewModel2(
             }
 
             /** Always keep Fav virtual repository at the top */
+            val favId = this@ExtensionsViewModel2.favUuid
             val newRepositoriesWithFav =
-                newRepositoriesWithLocal.putting(favUuid, favRepository)
+                newRepositoriesWithLocal.putting(favId, favRepository)
 
             copy(
                 repositories = repositories.setTo(newData = newRepositoriesWithFav),
                 favouriteKeys = settings.plugins.favouritePlugins.get().toPersistentSet(),
                 cloudflareKeys = settings.plugins.cloudflarePlugins.get().toPersistentSet(),
-                favUuid = favUuid,
+                favUuid = favId,
             )
         }
 
