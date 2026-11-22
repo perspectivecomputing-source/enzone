@@ -407,9 +407,21 @@ object ExtensionsScreen : Screen {
 
         var languageDialog by remember { mutableStateOf(false) }
         var deleteDialog by remember { mutableStateOf(false) }
+        var downloadDialog by remember { mutableStateOf(false) }
         val derivedRepositoryState = state.derivedRepositoryState
 
         val activeRepository = state.pluginFilter.repository
+        if (state.searchPlugins && activeRepository != null && derivedRepositoryState.notDownloaded > 0) {
+            WhiteIconButton(onClick = {
+                downloadDialog = true
+            }) {
+                Icon(
+                    tint = MaterialTheme.colorScheme.onBackground,
+                    painter = painterResource(R.drawable.arrow_circle_down_24px),
+                    contentDescription = stringResource(R.string.download_all)
+                )
+            }
+        }
         if (state.searchPlugins && activeRepository != null && derivedRepositoryState.notDownloaded != derivedRepositoryState.total) {
             WhiteIconButton(onClick = {
                 deleteDialog = true
@@ -433,6 +445,23 @@ object ExtensionsScreen : Screen {
                     contentDescription = stringResource(R.string.extension_language)
                 )
             }
+        }
+
+        if (downloadDialog && activeRepository != null) {
+            ActionDialog(
+                title = stringResource(R.string.download_all),
+                text = stringResource(R.string.download_all_plugins_from_repo),
+                icon = painterResource(R.drawable.arrow_circle_down_24px),
+                dismiss = {
+                    downloadDialog = false
+                },
+                confirm = {
+                    onAction(ExtensionsAction.DownloadPluginsInRepository(activeRepository))
+                    downloadDialog = false
+                },
+                confirmText = stringResource(R.string.download),
+                dismissText = stringResource(R.string.cancel),
+            )
         }
 
         if (deleteDialog && activeRepository != null) {
