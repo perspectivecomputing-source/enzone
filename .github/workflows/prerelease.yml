@@ -1,4 +1,4 @@
-name: Pre-release
+name: Release
 
 on:
   push:
@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: "pre-release"
+  group: "release"
   cancel-in-progress: true
 
 permissions:
@@ -28,6 +28,21 @@ jobs:
         distribution: temurin
         java-version: 17
 
+    - name: Ensure debug keystore
+      run: |
+        mkdir -p "$HOME/.android"
+        if [ ! -f "$HOME/.android/debug.keystore" ]; then
+          keytool -genkeypair -v \
+            -keystore "$HOME/.android/debug.keystore" \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+        fi
+
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
 
@@ -35,7 +50,7 @@ jobs:
       uses: gradle/actions/setup-gradle@v5
 
     - name: Run Gradle
-      run: ./gradlew assemblePrereleaseRelease androidSourcesJar makeJar
+      run: ./gradlew assembleStableRelease androidSourcesJar makeJar
       env:
         SIMKL_CLIENT_ID: ${{ secrets.SIMKL_CLIENT_ID }}
         SIMKL_CLIENT_SECRET: ${{ secrets.SIMKL_CLIENT_SECRET }}
@@ -44,14 +59,20 @@ jobs:
         MAL_KEY: ${{ secrets.MAL_KEY }}
         ANILIST_KEY: ${{ secrets.ANILIST_KEY }}
 
-    - name: Create pre-release
-      uses: marvinpinto/action-automatic-releases@latest
+    - name: Package Enzone.apk
+      run: |
+        mkdir -p dist
+        cp app/build/outputs/apk/stable/release/*.apk dist/Enzone.apk
+
+    - name: Publish latest release
+      uses: softprops/action-gh-release@v2
       with:
-        repo_token: "${{ secrets.GITHUB_TOKEN }}"
-        automatic_release_tag: "pre-release"
-        prerelease: true
-        title: "Pre-release Build"
+        tag_name: latest
+        name: Enzone
+        prerelease: false
+        make_latest: true
         files: |
-          app/build/outputs/apk/prerelease/release/*.apk
+          dist/Enzone.apk
           app/build/libs/app-sources.jar
           app/build/classes.jar
+        body: Latest Enzone APK. Click Enzone.apk below to download.
