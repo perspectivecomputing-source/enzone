@@ -1,5 +1,7 @@
 # Enzone
 
+[![Download Enzone APK](https://img.shields.io/badge/Download-Enzone%20APK-111111?style=for-the-badge&logo=android&logoColor=white)](https://github.com/perspectivecomputing-source/enzone/releases/latest/download/Enzone.apk)
+
 **Enzone** is a custom Android media app based on [CloudStream](https://github.com/recloudstream/cloudstream).
 
 **Warning:** By default this app does not ship any video sources. Install extensions/repositories to add providers.
