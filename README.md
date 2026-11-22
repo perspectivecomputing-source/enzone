@@ -49,7 +49,9 @@ Internal code packages remain `com.lagradost.cloudstream3` / `com.lagradost.clou
 
 Enzone uses the same extension model as upstream CloudStream. Add repositories in-app after install.
 
-Upstream extension developer docs: [Getting started](https://recloudstream.github.io/csdocs/devs/gettingstarted/)
+Documentation: [Enzone Docs](https://perspectivecomputing-source.github.io/enzonedocs/)
+
+Extension developer guides: [Getting started](https://perspectivecomputing-source.github.io/enzonedocs/devs/gettingstarted/)
 
 ## License
 
