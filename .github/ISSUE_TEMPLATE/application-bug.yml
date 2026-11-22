@@ -1,5 +1,5 @@
 name: 🐞 Application Issue Report
-description: Report a issue in CloudStream
+description: Report a issue in Enzone
 labels: [bug]
 body:
 
@@ -39,9 +39,9 @@ body:
   - type: input
     id: cloudstream-version
     attributes:
-      label: Cloudstream version and commit hash
+      label: Enzone version and commit hash
       description: |
-        You can find your Cloudstream version in **Settings**. Commit hash is the 7 character string next to the version.
+        You can find your Enzone version in **Settings**. Commit hash is the 7 character string next to the version.
       placeholder: |
         Example: "2.8.16 a49f466"
     validations:

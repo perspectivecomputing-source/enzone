@@ -9,7 +9,7 @@
     <string name="new_update_format" formatted="true">נמצא עדכון חדש! \n%1$s -&gt; %2$s</string>
     <string name="filler" formatted="true">סינון</string>
     <string name="duration_format" formatted="true">%d דקות</string>
-    <string name="app_name">קלאודסטרים</string>
+    <string name="app_name">Enzone</string>
     <string name="title_home">בית</string>
     <string name="title_search">חיפוש</string>
     <string name="title_downloads">הורדות</string>
@@ -69,7 +69,7 @@
     <string name="sort_clear">נקה</string>
     <string name="sort_save">לשמור</string>
     <string name="app_dub_sub_episode_text_format" formatted="true">%1$s פרק %2$d</string>
-    <string name="play_with_app_name">נגן עם קלאודסטרים</string>
+    <string name="play_with_app_name">Play with Enzone</string>
     <string name="next_episode">פרק הבא</string>
     <string name="loading">טוען…</string>
     <string name="type_watching">צופה</string>
@@ -590,7 +590,7 @@
     <string name="clipboard_unknown_error">שגיאה בהעתקה, נא להעתיק את ה־logcat ולפנות לתמיכה של האפליקציה.</string>
     <string name="ok">אישור</string>
     <string name="battery_dialog_title">השבת את מיטוב הסוללה</string>
-    <string name="battery_dialog_message">כדי להבטיח הורדות והתראות רציפות עבור סדרות טלוויזיה שנרשמת אליהן, קלאודסטרים זקוקה להרשאה לפעול ברקע. בלחיצה על אישור תוצג לך בקשת הרשאה. נא ללחוץ על \'אפשר\'.\n\nלתשומת לבך, הרשאה זו אינה אומרת ש־CS3 תרוקן את הסוללה שלך. היא תפעל ברקע רק כשיש בכך צורך, למשל בעת קבלת התראות או הורדת סרטונים מהרחבות רשמיות.</string>
+    <string name="battery_dialog_message">כדי להבטיח הורדות והתראות רציפות עבור סדרות טלוויזיה שנרשמת אליהן, קלאודסטרים זקוקה להרשאה לפעול ברקע. בלחיצה על אישור תוצג לך בקשת הרשאה. נא ללחוץ על \'אפשר\'.\n\nלתשומת לבך, הרשאה זו אינה אומרת ש־Enzone תרוקן את הסוללה שלך. היא תפעל ברקע רק כשיש בכך צורך, למשל בעת קבלת התראות או הורדת סרטונים מהרחבות רשמיות.</string>
     <string name="app_unrestricted_toast">השימוש בסוללה של האפליקציה כבר מוגדר כבלתי מוגבל</string>
     <string name="app_info_intent_error">לא ניתן לפתוח את פרטי האפליקציה של קלאודסטרים.</string>
     <string name="audio_book_singular">ספר שמע</string>

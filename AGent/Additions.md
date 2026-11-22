@@ -15,7 +15,8 @@ Newest entries at the top. One date block per work session when possible.
 
 ## 2026-11-22
 
-- **Custom application ID** — `applicationId` set to `com.krish.cloudstream` so the APK installs beside the official CloudStream app. Namespace kept as `com.lagradost.cloudstream3`. (`app/build.gradle.kts`)
-- **Custom display name** — `app_name` set to `CloudStream Local`. (`app/src/main/res/values/strings.xml`)
+- **Rebrand to Enzone** — display name, README, fastlane, discoverium, docs, and drawable assets renamed from CloudStream to Enzone.
+- **Custom application ID** — `applicationId` set to `com.krish.enzone`. Namespace kept as `com.lagradost.cloudstream3` for extension compatibility. (`app/build.gradle.kts`)
+- **Official Enzone logo** — transparent logo at `branding/enzone-logo-transparent.png`; launcher icons replaced across densities.
 - **Local SDK config** — added `local.properties` with `sdk.dir` for Windows Android SDK (gitignored).
-- **AGent docs** — added `architecture.md`, `Additions.md`, and `bugs.md` under `AGent/` for agent + fork tracking.
+- **AGent docs** — added/updated `architecture.md`, `Additions.md`, and apps docs under `AGent/`.

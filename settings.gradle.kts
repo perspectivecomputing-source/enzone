@@ -21,5 +21,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "CloudStream"
+rootProject.name = "Enzone"
 include(":app", ":shared", ":library", ":docs", ":desktopApp")

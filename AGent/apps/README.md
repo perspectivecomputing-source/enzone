@@ -1,11 +1,7 @@
 # Apps
 
-Inventory and status for apps managed in this workspace.
+| App | Module | Status | Notes |
+|---|---|---|---|
+| Enzone | `app/` (Android) | Active | Main app in this repo |
 
-## Inventory
-
-| App | Path / location | Status | Notes |
-|-----|-----------------|--------|-------|
-| CloudStream 3 | `app/` (Android) | Active | Main app in this repo |
-
-Add a dedicated file per app when details outgrow this table (e.g. `cloudstream3.md`).
+Add a dedicated file per app when details outgrow this table (e.g. `enzone.md`).
