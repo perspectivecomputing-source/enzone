@@ -192,6 +192,14 @@ data class PluginFilterByQuery(
     }
 }
 
+/** Stable favourite identity: repositoryUrl::internalName */
+fun Plugin.favouriteKey(): String? {
+    val repoUrl = source?.repositoryUrl ?: info.repositoryUrl ?: return null
+    val internal = source?.internalName ?: info.internalName
+    if (internal.isBlank()) return null
+    return "$repoUrl::$internal"
+}
+
 @Immutable
 data class FilterPlugin(
     val tvTypes: PersistentSet<TvType> = TvType.entries.toSet().toPersistentSet(),
@@ -199,10 +207,17 @@ data class FilterPlugin(
     val query: PluginFilterByQuery = PluginFilterByQuery(query = ""),
     /** We filter by the inverse, as that makes is easy to initalize it as all = {} */
     val removeLanguages: PersistentSet<String> = persistentSetOf(),
+    /** When true, only show plugins whose favouriteKey is in [favouriteKeys] */
+    val favouritesOnly: Boolean = false,
+    val favouriteKeys: PersistentSet<String> = persistentSetOf(),
 ) : Function1<Plugin, Boolean> {
     override fun invoke(plugin: Plugin): Boolean =
-        /** Filter by repository */
-        (repository == null || (plugin.repository == repository)) &&
+        /** Filter by repository or favourites */
+        (when {
+            favouritesOnly -> plugin.favouriteKey()?.let(favouriteKeys::contains) == true
+            repository != null -> plugin.repository == repository
+            else -> true
+        }) &&
                 /** Filter by type */
                 (if (plugin.info.tvTypes.isEmpty()) {
                     /**
@@ -371,10 +386,26 @@ data class ExtensionsState(
     val addDialog: AddRepositoryDialog? = null,
     val searchPlugins: Boolean = false,
     val updateAllPluginsDialog: PluginsUpdatingDialog? = null,
+    /** Persisted favourite plugin keys (`repositoryUrl::internalName`) */
+    val favouriteKeys: PersistentSet<String> = persistentSetOf(),
+    /** Fixed uuid for the virtual Fav repository */
+    val favUuid: Uuid? = null,
 ) {
     val derivedRepositoryState: DerivedRepositoryState =
-        pluginFilter.repository?.let(plugins.state.repositories::get)
-            ?: plugins.state.sumOfRepositories
+        if (pluginFilter.favouritesOnly) {
+            plugins.data.values
+                .asSequence()
+                .filter { plugin ->
+                    plugin.favouriteKey()?.let(favouriteKeys::contains) == true
+                }
+                .fold(DerivedRepositoryState()) { acc, plugin -> acc.adding(plugin) }
+        } else {
+            pluginFilter.repository?.let(plugins.state.repositories::get)
+                ?: plugins.state.sumOfRepositories
+        }
+
+    fun isFavourite(plugin: Plugin): Boolean =
+        plugin.favouriteKey()?.let(favouriteKeys::contains) == true
 }
 
 @Immutable
@@ -450,6 +481,7 @@ sealed class ExtensionsAction {
     object DeleteAllRepositories : ExtensionsAction()
     object CancelPluginsUpdate : ExtensionsAction()
     data class CancelPluginDownloader(val uuid: Uuid) : ExtensionsAction()
+    data class ToggleFavourite(val uuid: Uuid) : ExtensionsAction()
 }
 
 /**
@@ -463,7 +495,13 @@ class ExtensionsViewModel2(
     private val settings: AppSettings,
     private val manager: RepositoryManager,
     private val localUuid: Uuid = Uuid.random(),
-) : ViewModel(), StateContainer<ExtensionsState> by DefaultStateContainer(ExtensionsState()),
+    private val favUuid: Uuid = Uuid.random(),
+) : ViewModel(), StateContainer<ExtensionsState> by DefaultStateContainer(
+    ExtensionsState(
+        favouriteKeys = settings.plugins.favouritePlugins.get().toPersistentSet(),
+        favUuid = favUuid,
+    )
+),
     EffectContainer<ExtensionsEffect> by DefaultEffectContainer(),
     ActionHandler<ExtensionsAction> {
     private val localRepository = Repository(
@@ -477,6 +515,28 @@ class ExtensionsViewModel2(
         uuid = localUuid,
         sortingOrder = -1,
     )
+    private val favRepository = Repository(
+        info = RepositoryInfo(
+            iconUrl = null,
+            name = "Fav",
+            url = "enzone://favourites",
+            description = "Your favourited extensions. Install all favs in bulk."
+        ),
+        status = RepositoryStatus.Success,
+        uuid = favUuid,
+        sortingOrder = -2,
+    )
+
+    private fun syncFavouriteKeys(
+        keys: PersistentSet<String>,
+        filter: FilterPlugin = state.value.pluginFilter,
+    ): FilterPlugin {
+        return if (filter.favouritesOnly) {
+            filter.copy(favouriteKeys = keys)
+        } else {
+            filter
+        }
+    }
     private val repositoryDispatcher = MultiActiveQuery<Uuid>(dispatcher = Dispatchers.IO)
     private val downloadDispatcher = MultiActiveQuery<Uuid>(dispatcher = Dispatchers.IO)
     private val addRepositoryDispatcher = SingleActiveQuery(dispatcher = Dispatchers.IO)
@@ -493,11 +553,39 @@ class ExtensionsViewModel2(
 
             ExtensionsAction.ClearPluginSearch -> {
                 updateState {
-                    val newPluginFilter = pluginFilter.copy(repository = null)
+                    val newPluginFilter = pluginFilter.copy(
+                        repository = null,
+                        favouritesOnly = false,
+                        favouriteKeys = persistentSetOf(),
+                    )
                     copy(
                         searchPlugins = false,
                         pluginFilter = newPluginFilter,
                         plugins = plugins.filteringBy(newPluginFilter),
+                    )
+                }
+            }
+
+            is ExtensionsAction.ToggleFavourite -> {
+                val plugin = state.value.plugins[action.uuid] ?: return
+                val key = plugin.favouriteKey() ?: return
+                val currentlyFavourite = state.value.favouriteKeys.contains(key)
+                if (currentlyFavourite) {
+                    settings.plugins.favouritePlugins -= key
+                } else {
+                    settings.plugins.favouritePlugins += key
+                }
+                val newKeys = settings.plugins.favouritePlugins.get().toPersistentSet()
+                updateState {
+                    val newFilter = syncFavouriteKeys(newKeys)
+                    copy(
+                        favouriteKeys = newKeys,
+                        pluginFilter = newFilter,
+                        plugins = if (newFilter.favouritesOnly) {
+                            plugins.filteringBy(newFilter)
+                        } else {
+                            plugins
+                        },
                     )
                 }
             }
@@ -522,6 +610,7 @@ class ExtensionsViewModel2(
                 val repositories = state.value.repositories.data.values
                 viewModelScope.launch {
                     for (repository in repositories) {
+                        if (repository.uuid == favUuid || repository.uuid == localUuid) continue
                         deleteRepository(repository)
                     }
                 }
@@ -552,9 +641,15 @@ class ExtensionsViewModel2(
 
             is ExtensionsAction.DeletePluginsInRepository -> {
                 viewModelScope.launch {
-                    val allPlugins = state.value.plugins
+                    val current = state.value
+                    val allPlugins = current.plugins
                     for (plugin in allPlugins.data.values) {
-                        if (plugin.repository == action.uuid) {
+                        val inRepo = if (action.uuid == favUuid) {
+                            plugin.favouriteKey()?.let(current.favouriteKeys::contains) == true
+                        } else {
+                            plugin.repository == action.uuid
+                        }
+                        if (inRepo) {
                             deletePlugin(plugin)
                         }
                     }
@@ -563,9 +658,15 @@ class ExtensionsViewModel2(
 
             is ExtensionsAction.DownloadPluginsInRepository -> {
                 viewModelScope.launch {
-                    val allPlugins = state.value.plugins
+                    val current = state.value
+                    val allPlugins = current.plugins
                     for (plugin in allPlugins.data.values) {
-                        if (plugin.repository == action.uuid &&
+                        val inRepo = if (action.uuid == favUuid) {
+                            plugin.favouriteKey()?.let(current.favouriteKeys::contains) == true
+                        } else {
+                            plugin.repository == action.uuid
+                        }
+                        if (inRepo &&
                             plugin.downloadLocation == null &&
                             plugin.source != null
                         ) {
@@ -578,6 +679,7 @@ class ExtensionsViewModel2(
             }
 
             is ExtensionsAction.DeleteRepository -> {
+                if (action.uuid == favUuid || action.uuid == localUuid) return
                 val repository = state.value.repositories[action.uuid] ?: return
                 viewModelScope.launch {
                     deleteRepository(repository)
@@ -586,7 +688,12 @@ class ExtensionsViewModel2(
 
             is ExtensionsAction.SelectRepository -> {
                 updateState {
-                    val newPluginFilter = pluginFilter.copy(repository = action.uuid)
+                    val selectingFav = action.uuid == favUuid
+                    val newPluginFilter = pluginFilter.copy(
+                        repository = action.uuid,
+                        favouritesOnly = selectingFav,
+                        favouriteKeys = if (selectingFav) favouriteKeys else persistentSetOf(),
+                    )
                     copy(
                         plugins = plugins.filteringBy(newPluginFilter),
                         pluginFilter = newPluginFilter,
@@ -598,7 +705,11 @@ class ExtensionsViewModel2(
             is ExtensionsAction.SelectPlugin -> {
                 updateState {
                     val plugin = plugins[action.uuid] ?: return@updateState this
-                    val newPluginFilter = pluginFilter.copy(repository = plugin.repository)
+                    val newPluginFilter = pluginFilter.copy(
+                        repository = plugin.repository,
+                        favouritesOnly = false,
+                        favouriteKeys = persistentSetOf(),
+                    )
                     copy(
                         plugins = plugins.filteringBy(newPluginFilter),
                         pluginFilter = newPluginFilter,
@@ -1033,7 +1144,15 @@ class ExtensionsViewModel2(
                 newRepositories
             }
 
-            copy(repositories = repositories.setTo(newData = newRepositoriesWithLocal))
+            /** Always keep Fav virtual repository at the top */
+            val newRepositoriesWithFav =
+                newRepositoriesWithLocal.putting(favUuid, favRepository)
+
+            copy(
+                repositories = repositories.setTo(newData = newRepositoriesWithFav),
+                favouriteKeys = settings.plugins.favouritePlugins.get().toPersistentSet(),
+                favUuid = favUuid,
+            )
         }
 
         repositoryDispatcher.launch(localUuid) {
@@ -1088,6 +1207,7 @@ class ExtensionsViewModel2(
 
         val repositories = state.value.repositories.data
         for ((uuid, repository) in repositories) {
+            if (uuid == favUuid || uuid == localUuid) continue
             loadRepository(uuid, repository.info)
         }
     }

@@ -203,6 +203,25 @@
       border-bottom: 1px solid #1c1c20;
     }
 
+    .plugin-actions {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-top: -2px;
+    }
+
+    .icon-btn.fav {
+      color: var(--text-gray);
+    }
+
+    .icon-btn.fav[aria-pressed="true"] {
+      color: #f5c542;
+    }
+
+    .icon-btn.fav[aria-pressed="true"] svg {
+      fill: currentColor;
+    }
+
     .plugin:hover {
       background: rgba(233, 234, 238, 0.04);
     }
@@ -433,7 +452,7 @@
         </div>
 
         <ul class="plugin-list">
-          <li class="plugin">
+          <li class="plugin" data-plugin-id="cinezone" data-installed="true">
             <div class="plugin-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5a2.5 2.5 0 0 0-5 0V5H4c-1.1 0-1.99.9-1.99 2v3.8H3.5c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7H2V20c0 1.1.9 2 2 2h3.8v-1.5c0-1.49 1.21-2.7 2.7-2.7s2.7 1.21 2.7 2.7V22H17c1.1 0 2-.9 2-2v-4h1.5a2.5 2.5 0 0 0 0-5z"/></svg>
             </div>
@@ -442,11 +461,16 @@
               <div class="plugin-meta"><span>🇬🇧 en</span><span>v15</span><span>1.2 MB</span></div>
               <div class="plugin-desc">Movies and TV series provider with multi-language support.</div>
             </div>
-            <button class="icon-btn" type="button" aria-label="Delete plugin">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
-            </button>
+            <div class="plugin-actions">
+              <button class="icon-btn fav" type="button" aria-label="Favourite plugin" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              </button>
+              <button class="icon-btn" type="button" aria-label="Delete plugin">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+              </button>
+            </div>
           </li>
-          <li class="plugin">
+          <li class="plugin" data-plugin-id="aniworld" data-installed="false">
             <div class="plugin-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5a2.5 2.5 0 0 0-5 0V5H4c-1.1 0-1.99.9-1.99 2v3.8H3.5c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7H2V20c0 1.1.9 2 2 2h3.8v-1.5c0-1.49 1.21-2.7 2.7-2.7s2.7 1.21 2.7 2.7V22H17c1.1 0 2-.9 2-2v-4h1.5a2.5 2.5 0 0 0 0-5z"/></svg>
             </div>
@@ -455,11 +479,16 @@
               <div class="plugin-meta"><span>🇩🇪 de</span><span>v8</span><span>840 KB</span></div>
               <div class="plugin-desc">German anime streaming extension.</div>
             </div>
-            <button class="icon-btn" type="button" aria-label="Download">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 .001 16.001A8 8 0 0 0 12 4zm0 14.5A6.5 6.5 0 1 1 18.5 12 6.51 6.51 0 0 1 12 18.5zM11.25 15h1.5v-3H15l-3-3-3 3h2.25z"/></svg>
-            </button>
+            <div class="plugin-actions">
+              <button class="icon-btn fav" type="button" aria-label="Favourite plugin" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              </button>
+              <button class="icon-btn" type="button" aria-label="Download">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 .001 16.001A8 8 0 0 0 12 4zm0 14.5A6.5 6.5 0 1 1 18.5 12 6.51 6.51 0 0 1 12 18.5zM11.25 15h1.5v-3H15l-3-3-3 3h2.25z"/></svg>
+              </button>
+            </div>
           </li>
-          <li class="plugin">
+          <li class="plugin" data-plugin-id="dramacool" data-installed="true">
             <div class="plugin-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5a2.5 2.5 0 0 0-5 0V5H4c-1.1 0-1.99.9-1.99 2v3.8H3.5c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7H2V20c0 1.1.9 2 2 2h3.8v-1.5c0-1.49 1.21-2.7 2.7-2.7s2.7 1.21 2.7 2.7V22H17c1.1 0 2-.9 2-2v-4h1.5a2.5 2.5 0 0 0 0-5z"/></svg>
             </div>
@@ -468,11 +497,16 @@
               <div class="plugin-meta"><span>🇰🇷 ko</span><span>v22</span><span>1.0 MB</span></div>
               <div class="plugin-desc">Asian dramas, K-dramas, and Chinese series.</div>
             </div>
-            <button class="icon-btn" type="button" aria-label="Delete plugin">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
-            </button>
+            <div class="plugin-actions">
+              <button class="icon-btn fav" type="button" aria-label="Favourite plugin" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              </button>
+              <button class="icon-btn" type="button" aria-label="Delete plugin">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+              </button>
+            </div>
           </li>
-          <li class="plugin">
+          <li class="plugin" data-plugin-id="noodle" data-installed="false" data-adult="true">
             <div class="plugin-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5a2.5 2.5 0 0 0-5 0V5H4c-1.1 0-1.99.9-1.99 2v3.8H3.5c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7H2V20c0 1.1.9 2 2 2h3.8v-1.5c0-1.49 1.21-2.7 2.7-2.7s2.7 1.21 2.7 2.7V22H17c1.1 0 2-.9 2-2v-4h1.5a2.5 2.5 0 0 0 0-5z"/></svg>
             </div>
@@ -481,11 +515,16 @@
               <div class="plugin-meta"><span>🇺🇸 en</span><span>v4</span><span>620 KB</span><span class="adult">18+</span></div>
               <div class="plugin-desc">Adult content extension. Marked NSFW by the repository.</div>
             </div>
-            <button class="icon-btn" type="button" aria-label="Download">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 .001 16.001A8 8 0 0 0 12 4zm0 14.5A6.5 6.5 0 1 1 18.5 12 6.51 6.51 0 0 1 12 18.5zM11.25 15h1.5v-3H15l-3-3-3 3h2.25z"/></svg>
-            </button>
+            <div class="plugin-actions">
+              <button class="icon-btn fav" type="button" aria-label="Favourite plugin" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              </button>
+              <button class="icon-btn" type="button" aria-label="Download">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 .001 16.001A8 8 0 0 0 12 4zm0 14.5A6.5 6.5 0 1 1 18.5 12 6.51 6.51 0 0 1 12 18.5zM11.25 15h1.5v-3H15l-3-3-3 3h2.25z"/></svg>
+              </button>
+            </div>
           </li>
-          <li class="plugin">
+          <li class="plugin" data-plugin-id="dopebox" data-installed="false">
             <div class="plugin-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5a2.5 2.5 0 0 0-5 0V5H4c-1.1 0-1.99.9-1.99 2v3.8H3.5c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7H2V20c0 1.1.9 2 2 2h3.8v-1.5c0-1.49 1.21-2.7 2.7-2.7s2.7 1.21 2.7 2.7V22H17c1.1 0 2-.9 2-2v-4h1.5a2.5 2.5 0 0 0 0-5z"/></svg>
             </div>
@@ -494,9 +533,14 @@
               <div class="plugin-meta"><span>🇺🇸 en</span><span>v31</span><span>1.4 MB</span></div>
               <div class="plugin-desc">Movies, shows, and anime mirror provider.</div>
             </div>
-            <button class="icon-btn" type="button" aria-label="Download">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 .001 16.001A8 8 0 0 0 12 4zm0 14.5A6.5 6.5 0 1 1 18.5 12 6.51 6.51 0 0 1 12 18.5zM11.25 15h1.5v-3H15l-3-3-3 3h2.25z"/></svg>
-            </button>
+            <div class="plugin-actions">
+              <button class="icon-btn fav" type="button" aria-label="Favourite plugin" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              </button>
+              <button class="icon-btn" type="button" aria-label="Download">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 .001 16.001A8 8 0 0 0 12 4zm0 14.5A6.5 6.5 0 1 1 18.5 12 6.51 6.51 0 0 1 12 18.5zM11.25 15h1.5v-3H15l-3-3-3 3h2.25z"/></svg>
+              </button>
+            </div>
           </li>
         </ul>
       </div>
@@ -577,6 +621,60 @@
     document.querySelectorAll(".dialog-backdrop").forEach((backdrop) => {
       backdrop.addEventListener("click", (event) => {
         if (event.target === backdrop) backdrop.classList.remove("open");
+      });
+    });
+
+    const FAV_KEY = "enzone.favPlugins";
+    const REPO_NAME = "Cloudstream providers repository";
+    const REPO_SHORTCODE = "cspr";
+
+    function loadFavs() {
+      try { return JSON.parse(localStorage.getItem(FAV_KEY) || "[]"); } catch { return []; }
+    }
+    function saveFavs(list) {
+      localStorage.setItem(FAV_KEY, JSON.stringify(list));
+    }
+
+    function pluginFromRow(li) {
+      const meta = [...li.querySelectorAll(".plugin-meta span")].map((s) => s.textContent.trim());
+      return {
+        id: li.dataset.pluginId,
+        name: li.querySelector(".plugin-title").textContent.trim(),
+        lang: meta[0] || "",
+        version: meta[1] || "",
+        size: meta[2] || "",
+        adult: li.dataset.adult === "true",
+        from: REPO_NAME,
+        shortcode: REPO_SHORTCODE,
+        desc: li.querySelector(".plugin-desc")?.textContent.trim() || "",
+        installed: li.dataset.installed === "true",
+      };
+    }
+
+    // Restore star state from Fav storage
+    const favIds = new Set(loadFavs().map((p) => p.id));
+    document.querySelectorAll(".plugin").forEach((li) => {
+      const btn = li.querySelector(".icon-btn.fav");
+      if (!btn) return;
+      const on = favIds.has(li.dataset.pluginId);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+
+    document.querySelectorAll(".icon-btn.fav").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const li = btn.closest(".plugin");
+        const on = btn.getAttribute("aria-pressed") === "true";
+        const next = !on;
+        btn.setAttribute("aria-pressed", next ? "true" : "false");
+
+        let favs = loadFavs();
+        if (next) {
+          const entry = pluginFromRow(li);
+          favs = favs.filter((p) => p.id !== entry.id).concat(entry);
+        } else {
+          favs = favs.filter((p) => p.id !== li.dataset.pluginId);
+        }
+        saveFavs(favs);
       });
     });
   </script>

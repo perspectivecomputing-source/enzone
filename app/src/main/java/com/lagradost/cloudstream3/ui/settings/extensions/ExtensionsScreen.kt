@@ -155,6 +155,7 @@ import com.lagradost.cloudstream4.viewmodels.ExtensionsAction.Search
 import com.lagradost.cloudstream4.viewmodels.ExtensionsAction.SelectPlugin
 import com.lagradost.cloudstream4.viewmodels.ExtensionsAction.SelectRepository
 import com.lagradost.cloudstream4.viewmodels.ExtensionsAction.SetRepositoryDialog
+import com.lagradost.cloudstream4.viewmodels.ExtensionsAction.ToggleFavourite
 import com.lagradost.cloudstream4.viewmodels.ExtensionsAction.UpdateAllPlugins
 import com.lagradost.cloudstream4.viewmodels.ExtensionsEffect
 import com.lagradost.cloudstream4.viewmodels.ExtensionsState
@@ -289,7 +290,9 @@ object ExtensionsScreen : Screen {
                         .focusProperties {
                             down = bottomFocusRequester
                         },
-                    title = if (state.pluginFilter.repository != null) {
+                    title = if (state.pluginFilter.favouritesOnly) {
+                        stringResource(R.string.extensions_fav_repository)
+                    } else if (state.pluginFilter.repository != null) {
                         state.repositories[state.pluginFilter.repository]?.info?.name
                         /** Should never happen */
                             ?: stringResource(R.string.extensions)
@@ -657,8 +660,12 @@ object ExtensionsScreen : Screen {
                      * repository has
                      * */
                     val derivedState =
-                        state.pluginFilter.repository?.let(state.plugins.state.repositories::get)
-                            ?: state.plugins.state.sumOfRepositories
+                        if (state.pluginFilter.favouritesOnly) {
+                            state.derivedRepositoryState
+                        } else {
+                            state.pluginFilter.repository?.let(state.plugins.state.repositories::get)
+                                ?: state.plugins.state.sumOfRepositories
+                        }
 
                     FilterRow(
                         filter = state.pluginFilter,
@@ -670,12 +677,25 @@ object ExtensionsScreen : Screen {
                 items(items = state.plugins.sorted, key = { uuid -> uuid }) { uuid ->
                     val plugin = state.plugins[uuid]!!
                     val isHighlighted = uuid == highLight
+                    val repoPin = repositoryPinLabel(
+                        repository = state.repositories[plugin.repository]?.info
+                            ?: plugin.info.repositoryUrl?.let { url ->
+                                RepositoryInfo(
+                                    iconUrl = null,
+                                    name = url,
+                                    url = url,
+                                )
+                            }
+                    )
                     CompositionLocalProvider(
                         LocalPreferenceHighlighted provides isHighlighted,
                     ) {
                         Plugin(
                             plugin = plugin,
                             onAction = onAction,
+                            isFavourite = state.isFavourite(plugin),
+                            repoPin = repoPin,
+                            showRepoPin = state.pluginFilter.favouritesOnly,
                             modifier = Modifier
                                 .animateItem()
                                 .graphicsLayer { alpha = itemAlpha.value },
@@ -713,12 +733,18 @@ object ExtensionsScreen : Screen {
 
                         RepositoryStatus.Success, null -> {
                             val derivedState =
-                                repository?.let(state.plugins.state.repositories::get)
+                                if (state.pluginFilter.favouritesOnly) {
+                                    state.derivedRepositoryState
+                                } else {
+                                    repository?.let(state.plugins.state.repositories::get)
+                                }
 
                             item {
                                 Text(
                                     text =
-                                        if (repository != null && (derivedState == null || derivedState.total == 0)) {
+                                        if (state.pluginFilter.favouritesOnly) {
+                                            stringResource(R.string.extensions_fav_empty)
+                                        } else if (repository != null && (derivedState == null || derivedState.total == 0)) {
                                             /**
                                              * If we have a repository filter on,
                                              * but it does not contain anything then show this
@@ -793,7 +819,15 @@ object ExtensionsScreen : Screen {
                 items(items = state.repositories.sorted, key = { uuid -> uuid }) { uuid ->
                     val repository = state.repositories[uuid]!!
                     val isHighlighted = uuid == highLight
-                    val derivedState = state.plugins.state.repositories[uuid]
+                    val isFav = uuid == state.favUuid
+                    val derivedState = if (isFav) {
+                        state.plugins.data.values
+                            .asSequence()
+                            .filter { state.isFavourite(it) }
+                            .fold(DerivedRepositoryState()) { acc, plugin -> acc.adding(plugin) }
+                    } else {
+                        state.plugins.state.repositories[uuid]
+                    }
 
                     CompositionLocalProvider(
                         LocalPreferenceHighlighted provides isHighlighted,
@@ -802,6 +836,7 @@ object ExtensionsScreen : Screen {
                             repository = repository,
                             onAction = onAction,
                             derivedState = derivedState,
+                            isVirtualFav = isFav,
                             modifier = Modifier
                                 .animateItem()
                                 .graphicsLayer { alpha = itemAlpha.value }
@@ -961,12 +996,56 @@ object ExtensionsScreen : Screen {
             })
     }
 
+    /** Compact repo label for the Fav shortcode pin */
+    fun repositoryPinLabel(repository: RepositoryInfo?): String {
+        if (repository == null) return "?"
+        val url = repository.url.lowercase()
+        return when {
+            "recloudstream/extensions" in url -> "cspr"
+            "self-similarity/megarepo" in url || "megarepo" in url -> "megarepo"
+            "germanproviders" in url -> "gpr"
+            "saurabhkaperwan/csx" in url -> "csx"
+            "kshitij8473/raghav" in url -> "raghav766"
+            "eclipsia" in url -> "eclp1"
+            "indflix" in url -> "indflix"
+            "asm0d3usx/cloudx" in url || "/cloudx/" in url -> "cloudx"
+            "dogiorshadenough" in url || "dogior" in url -> "gior"
+            "cs-karma" in url || "cskarma" in url -> "cskarma"
+            "storm-ext" in url -> "strr"
+            "reflexrepo" in url -> "reflex1337"
+            "flummox" in url -> "flummox"
+            "luna712" in url -> "luna712"
+            "redowan" in url -> "redowan"
+            "re-3arabi" in url || "/arb" in url -> "arb"
+            "cs-ar" in url -> "iq3"
+            "mehdigm" in url -> "mehdigm"
+            "italiainstreaming" in url || "diegon" in url -> "diegon7"
+            "cakestwix" in url -> "cakes"
+            "aniyomicompat" in url || "aniyomi" in url -> "anicompat"
+            "phisher" in url -> "phisherrepo"
+            "cncverse" in url || "cnc-verse" in url || "nivincnc" in url -> "cncv"
+            "saimuel" in url -> "saim"
+            "cloudstream-vietnamese" in url -> "viet"
+            "ayu-cloudstream-games" in url || "csgames" in url -> "CSGAMES"
+            else -> {
+                repository.name
+                    .filter { it.isLetterOrDigit() }
+                    .take(8)
+                    .lowercase()
+                    .ifBlank { "?" }
+            }
+        }
+    }
+
     @Composable
     fun Plugin(
         plugin: Plugin,
         onAction: (ExtensionsAction) -> Unit,
         modifier: Modifier,
         onClick: (() -> Unit)?,
+        isFavourite: Boolean = false,
+        repoPin: String? = null,
+        showRepoPin: Boolean = false,
     ) {
         val description = plugin.info.description
         var extendedDialog by remember { mutableStateOf(false) }
@@ -1183,6 +1262,8 @@ object ExtensionsScreen : Screen {
                 PluginWidget(
                     plugin = plugin,
                     onAction = onAction,
+                    isFavourite = isFavourite,
+                    repoPin = if (showRepoPin) repoPin else null,
                     returnFocusRequester = backgroundFocusRequester,
                     modifier = Modifier
                         .focusRequester(buttonsFocusRequester)
@@ -1201,6 +1282,8 @@ object ExtensionsScreen : Screen {
         onAction: (ExtensionsAction) -> Unit,
         modifier: Modifier,
         returnFocusRequester: FocusRequester,
+        isFavourite: Boolean = false,
+        repoPin: String? = null,
     ) {
         var errorDialog by remember { mutableStateOf<Throwable?>(null) }
         val errorCause = errorDialog
@@ -1239,7 +1322,8 @@ object ExtensionsScreen : Screen {
         val isPluginDisabledByAuthor = plugin.info.status == PROVIDER_STATUS_DOWN
         val isDownloadDisabled = isPluginDisabledByAuthor || plugin.source == null
         Row(
-            modifier = modifier
+            modifier = modifier,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             val cs3Plugin = plugin.downloadLocation?.let { location ->
                 (plugin.source?.pluginUrl?.let(PluginManager.urlPlugins::get)
@@ -1247,8 +1331,25 @@ object ExtensionsScreen : Screen {
             }
             val settings = cs3Plugin?.openSettings
 
-            val (button1FocusRequester, button2FocusRequester) = remember {
+            val (button1FocusRequester, button2FocusRequester, favFocusRequester) = remember {
                 FocusRequester.createRefs()
+            }
+
+            if (!repoPin.isNullOrBlank()) {
+                Text(
+                    text = repoPin,
+                    modifier = Modifier
+                        .padding(end = MaterialTheme.padding.extraSmall)
+                        .background(
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            shape = RoundedCornerShape(999.dp)
+                        )
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
 
             if (settings != null) {
@@ -1258,7 +1359,7 @@ object ExtensionsScreen : Screen {
                         .focusRequester(button1FocusRequester)
                         .focusProperties {
                             start = returnFocusRequester
-                            end = button2FocusRequester
+                            end = favFocusRequester
                         },
                     onClick = {
                         try {
@@ -1281,13 +1382,47 @@ object ExtensionsScreen : Screen {
 
             WhiteIconButton(
                 modifier = Modifier
-                    .focusRequester(button2FocusRequester)
+                    .focusRequester(favFocusRequester)
                     .focusProperties {
                         start = if (settings == null) {
                             returnFocusRequester
                         } else {
                             button1FocusRequester
                         }
+                        end = button2FocusRequester
+                    },
+                onClick = {
+                    onAction(ToggleFavourite(plugin.uuid))
+                },
+            ) {
+                Icon(
+                    painter = painterResource(
+                        if (isFavourite) {
+                            R.drawable.ic_baseline_star_24
+                        } else {
+                            R.drawable.ic_baseline_star_border_24
+                        }
+                    ),
+                    tint = if (isFavourite) {
+                        colorResource(R.color.colorPrimary)
+                    } else {
+                        MaterialTheme.colorScheme.onBackground
+                    },
+                    contentDescription = stringResource(
+                        if (isFavourite) {
+                            R.string.action_remove_from_favorites
+                        } else {
+                            R.string.action_add_to_favorites
+                        }
+                    )
+                )
+            }
+
+            WhiteIconButton(
+                modifier = Modifier
+                    .focusRequester(button2FocusRequester)
+                    .focusProperties {
+                        start = favFocusRequester
                     },
                 onClick = {
                     when (val status = plugin.status) {
@@ -1721,11 +1856,12 @@ object ExtensionsScreen : Screen {
         modifier: Modifier,
         repository: Repository,
         derivedState: DerivedRepositoryState?,
-        onAction: (ExtensionsAction) -> Unit
+        onAction: (ExtensionsAction) -> Unit,
+        isVirtualFav: Boolean = false,
     ) {
         var deleteDialog by remember { mutableStateOf(false) }
 
-        if (deleteDialog) {
+        if (deleteDialog && !isVirtualFav) {
             ActionDialog(
                 icon = painterResource(R.drawable.delete_24px),
                 title = stringResource(R.string.delete_repository),
@@ -1770,16 +1906,17 @@ object ExtensionsScreen : Screen {
                     ) {
                         if (derivedState != null) {
                             Text(
-                                text = stringResource(
-                                    R.string.plugins_downloaded,
-                                    derivedState.downloadedAndEnabled
-                                )
-                                        /**
-                                        Not very good concatenation translation here tbh,
-                                        but we do not want to add translation keys
-                                         */
-                                        + "/${derivedState.total}",
-                                style = MaterialTheme.typography.labelMedium
+                                text = if (isVirtualFav && derivedState.total == 0) {
+                                    stringResource(R.string.extensions_fav_empty)
+                                } else {
+                                    stringResource(
+                                        R.string.plugins_downloaded,
+                                        derivedState.downloadedAndEnabled
+                                    ) + "/${derivedState.total}"
+                                },
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = if (isVirtualFav && derivedState.total == 0) 2 else 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                             if (derivedState.downloadedAndDisabled > 0) {
                                 Text(
@@ -1807,7 +1944,11 @@ object ExtensionsScreen : Screen {
                         }
                     }
                     Text(
-                        text = repository.info.description ?: repository.info.url,
+                        text = if (isVirtualFav) {
+                            stringResource(R.string.extensions_fav_description)
+                        } else {
+                            repository.info.description ?: repository.info.url
+                        },
                         modifier = Modifier.secondaryItemAlpha(),
                         style = MaterialTheme.typography.bodyMedium,
                         maxLines = 10,
@@ -1815,21 +1956,31 @@ object ExtensionsScreen : Screen {
                 }
             },
             icon = {
-                RepositoryIcon(
-                    iconUrl = repository.info.iconUrl,
-                    painterResource(
-                        when {
-                            repository.info.url.contains("codeberg") -> R.drawable.codeberg
-                            repository.info.url.contains("pastebin") -> R.drawable.pastebin
-                            else -> R.drawable.ic_github_logo
-                        }
+                if (isVirtualFav) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_baseline_star_24),
+                        tint = colorResource(R.color.colorPrimary),
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp)
                     )
-                )
+                } else {
+                    RepositoryIcon(
+                        iconUrl = repository.info.iconUrl,
+                        painterResource(
+                            when {
+                                repository.info.url.contains("codeberg") -> R.drawable.codeberg
+                                repository.info.url.contains("pastebin") -> R.drawable.pastebin
+                                else -> R.drawable.ic_github_logo
+                            }
+                        )
+                    )
+                }
             },
             onClick = {
                 onAction(SelectRepository(repository.uuid))
             },
             onLongClick = {
+                if (isVirtualFav) return@BasePreferenceWidget
                 val shareableRepoData =
                     "${repository.info.name}$SHAREABLE_REPO_SEPARATOR\n ${repository.info.url}"
 
@@ -1841,7 +1992,9 @@ object ExtensionsScreen : Screen {
                 }
             },
             widget = {
-                when (val reason = repository.status) {
+                if (isVirtualFav) {
+                    // Fav is virtual — no delete repository action
+                } else when (val reason = repository.status) {
                     is RepositoryStatus.Failure -> {
                         var errorDialog by remember { mutableStateOf(false) }
                         WhiteIconButton(
@@ -1899,12 +2052,6 @@ object ExtensionsScreen : Screen {
                                 painter = painterResource(R.drawable.delete_24px),
                                 contentDescription = null
                             )
-                            /*CircularProgressIndicator(
-                                modifier = Modifier
-                                    .size(IconButtonDefaults.smallContainerSize())
-                                    .padding(MaterialTheme.padding.small),
-                                color = MaterialTheme.colorScheme.onBackground,
-                            )*/
                         }
                     }
                 }

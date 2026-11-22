@@ -36,6 +36,11 @@ class PluginPreferences(preferences: PreferenceStore) {
     val autoUpdate = preferences.getBoolean("auto_update_plugins", true)
     /** Not used anymore, as a user should never auto install all plugins in a repository */
     val autoDownload = preferences.getInt("auto_download_plugins_key2", 0)
+    /**
+     * Favourited plugins, keyed as `repositoryUrl::internalName`.
+     * Used by the virtual Fav repository on the Extensions screen.
+     */
+    val favouritePlugins = preferences.getStringSet("favourite_plugins_key", emptySet())
 }
 
 class BackupPreferences(preferences: PreferenceStore) {
