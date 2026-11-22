@@ -337,6 +337,10 @@ object ExtensionsScreen : Screen {
         val clipboard = LocalClipboard.current
 
         var extraDialog by remember { mutableStateOf(false) }
+        var shortcodesDialog by remember { mutableStateOf(false) }
+        if (shortcodesDialog) {
+            ShortcodesDialog(onDismiss = { shortcodesDialog = false })
+        }
         if (!state.searchPlugins) {
             if (isLayout(TV)) {
                 WhiteIconButton(
@@ -352,6 +356,8 @@ object ExtensionsScreen : Screen {
                     )
                 }
             }
+
+            ShortcodesPill(onClick = { shortcodesDialog = true })
 
             WhiteIconButton(
                 onClick = {

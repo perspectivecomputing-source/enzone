@@ -514,6 +514,17 @@
     <string name="extensions_cf_testing">Testing…</string>
     <string name="extensions_cf_badge">cloudflare</string>
     <string name="extensions_cf_test_done">Cloudflare test finished. Orange badges mark plugins that need a browser challenge.</string>
+    <string name="extensions_shortcodes">Shortcodes</string>
+    <string name="extensions_shortcodes_note">Copy a shortcode, then paste it in Add repository. Source:</string>
+    <string name="extensions_shortcodes_source">List of extensions</string>
+    <string name="extensions_shortcodes_copied">Copied</string>
+    <string name="extensions_shortcodes_copy_label">Repository shortcode</string>
+    <string name="extensions_shortcodes_group_official">Official</string>
+    <string name="extensions_shortcodes_group_loader">Repository loader</string>
+    <string name="extensions_shortcodes_group_global">Global</string>
+    <string name="extensions_shortcodes_group_regional">Regional</string>
+    <string name="extensions_shortcodes_group_utility">Utility</string>
+    <string name="extensions_shortcodes_group_anti_features">Anti-features</string>
     <string name="add_repository">Add repository</string>
     <string name="repository_name_hint">Repository name (Optional)</string>
     <string name="repository_url_hint">Repository URL or Shortcode</string>
