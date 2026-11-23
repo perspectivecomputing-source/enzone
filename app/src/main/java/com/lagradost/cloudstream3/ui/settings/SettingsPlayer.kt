@@ -61,7 +61,7 @@ class SettingsPlayer : BasePreferenceFragmentCompat() {
             val prefValues = resources.getIntArray(R.array.video_buffer_length_values)
 
             val currentPrefSize =
-                settingsManager.getInt(getString(R.string.video_buffer_length_key), 0)
+                settingsManager.getInt(getString(R.string.video_buffer_length_key), 180)
 
             activity?.showDialog(
                 prefNames.toList(),
@@ -287,7 +287,7 @@ class SettingsPlayer : BasePreferenceFragmentCompat() {
             val prefValues = resources.getIntArray(R.array.video_buffer_size_values)
 
             val currentPrefSize =
-                settingsManager.getInt(getString(R.string.video_buffer_size_key), 0)
+                settingsManager.getInt(getString(R.string.video_buffer_size_key), 250)
 
             activity?.showDialog(
                 prefNames.toList(),

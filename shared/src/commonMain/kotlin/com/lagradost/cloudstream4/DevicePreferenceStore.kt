@@ -192,8 +192,10 @@ class PlayerPreferences(preferences: PreferenceStore) {
     val doubleTapToPauseEnabled = preferences.getBoolean("double_tap_pause_enabled_key", false)
     val doubleTapTime = preferences.getInt("double_tap_seek_time_key2", 10)
     val bufferDiskMB = preferences.getInt("video_buffer_disk_key", 0)
-    val bufferRamMB = preferences.getInt("video_buffer_size_key", 0)
-    val bufferTimeSec = preferences.getInt("video_buffer_length_key", 0)
+    // Prefer a larger RAM buffer than ExoPlayer's ~140 MB automatic default so
+    // high-bitrate 1080p/4K file hosts can ride out brief stalls without rebuffering.
+    val bufferRamMB = preferences.getInt("video_buffer_size_key", 250)
+    val bufferTimeSec = preferences.getInt("video_buffer_length_key", 180)
     val tvSeekOnTime = preferences.getInt("android_tv_interface_on_seek_key", 10)
     val tvSeekOffTime = preferences.getInt("android_tv_interface_off_seek_key", 10)
 }
