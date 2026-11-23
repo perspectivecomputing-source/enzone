@@ -67,7 +67,9 @@ interface IPreviewGenerator {
         fun new(): IPreviewGenerator {
             val userDisabled = CloudStreamApp.context?.let { ctx ->
                 PreferenceManager.getDefaultSharedPreferences(ctx)?.getBoolean(
-                    ctx.getString(R.string.preview_seekbar_key), true
+                    // Off by default: generating thumbnails re-downloads and decodes parts of
+                    // the stream while it is playing, which competes with playback.
+                    ctx.getString(R.string.preview_seekbar_key), false
                 ) == false
             } ?: false
             /** because TV has low ram + not show we disable this for now */

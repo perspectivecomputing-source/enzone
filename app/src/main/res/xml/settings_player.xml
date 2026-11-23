@@ -120,7 +120,7 @@
             android:icon="@drawable/preview_seekbar_24"
             android:summary="@string/preview_seekbar_desc"
             android:title="@string/preview_seekbar"
-            app:defaultValue="true"
+            app:defaultValue="false"
             app:key="@string/preview_seekbar_key" />
         <Preference
             android:icon="@drawable/ic_baseline_extension_24"
